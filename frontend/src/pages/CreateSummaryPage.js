@@ -19,8 +19,34 @@ const CreateSummaryPage = () => {
     title: '',
     originalText: '',
     studyStyle: 'balanced',
-    summary: ''
+    summaryLength: 50,
+    summary: '',
+    keyPoints: [],
+    flashcards: []
   });
+
+  const studyStyles = {
+    visual: {
+      icon: Brain,
+      name: 'Visual',
+      description: 'Ênfase em diagramas e conceitos visuais'
+    },
+    textual: {
+      icon: FileText,
+      name: 'Textual',
+      description: 'Foco em leitura e compreensão de texto'
+    },
+    analytical: {
+      icon: Zap,
+      name: 'Analítico',
+      description: 'Análise profunda e raciocínio lógico'
+    },
+    balanced: {
+      icon: BookOpen,
+      name: 'Balanceado',
+      description: 'Combinação equilibrada de métodos'
+    }
+  };
 
   const handleGenerate = async () => {
     if (!formData.originalText.trim()) {
@@ -34,16 +60,62 @@ const CreateSummaryPage = () => {
 
     setGenerating(true);
     
-    // Mock AI generation
+    // Mock AI generation com delay progressivo
     setTimeout(() => {
-      const mockSummary = `Resumo gerado pela IA:\n\nPontos principais do texto:\n- Conceito 1: Explicação resumida\n- Conceito 2: Detalhes importantes\n- Conceito 3: Informações relevantes\n\nConclusão: Síntese dos pontos abordados.`;
-      setFormData({ ...formData, summary: mockSummary });
+      const wordCount = formData.originalText.split(' ').length;
+      const targetLength = Math.floor((wordCount * formData.summaryLength) / 100);
+      
+      const mockKeyPoints = [
+        {
+          id: 1,
+          title: 'Conceito Principal',
+          description: 'Explicação do conceito central abordado no texto, destacando sua importância e relevância no contexto geral do assunto.'
+        },
+        {
+          id: 2,
+          title: 'Pontos Importantes',
+          description: 'Detalhes específicos que complementam o entendimento, incluindo exemplos práticos e aplicações do conceito.'
+        },
+        {
+          id: 3,
+          title: 'Conclusões',
+          description: 'Síntese final dos pontos abordados, relacionando todas as informações apresentadas de forma coerente.'
+        }
+      ];
+
+      const mockFlashcards = [
+        {
+          id: 1,
+          front: 'O que é o conceito principal?',
+          back: 'É o tema central do texto, que estabelece a base para todo o conteúdo apresentado.'
+        },
+        {
+          id: 2,
+          front: 'Quais são as aplicações práticas?',
+          back: 'As aplicações incluem diversos cenários do dia a dia onde o conceito pode ser utilizado de forma efetiva.'
+        },
+        {
+          id: 3,
+          front: 'Como relacionar os conceitos?',
+          back: 'Os conceitos se relacionam através de conexões lógicas que formam um entendimento completo do assunto.'
+        }
+      ];
+
+      const mockSummary = `**Resumo Inteligente Gerado pela IA**\n\n**Visão Geral:**\nO texto aborda de forma clara e objetiva os principais conceitos relacionados ao tema, apresentando uma estrutura bem organizada que facilita a compreensão.\n\n**Pontos Principais:**\n\n1. **Conceito Fundamental**: O texto estabelece as bases necessárias para compreensão do assunto, definindo os termos principais e sua importância no contexto.\n\n2. **Desenvolvimento**: São apresentados argumentos e exemplos que ilustram a aplicação prática dos conceitos discutidos, fortalecendo o entendimento.\n\n3. **Análise Crítica**: Uma reflexão sobre as implicações e desdobramentos do tema, considerando diferentes perspectivas.\n\n**Conclusão:**\nA síntese do conteúdo demonstra a interconexão entre os diferentes aspectos abordados, consolidando o aprendizado de forma efetiva.\n\n*Gerado em ${new Date().toLocaleString('pt-BR')} | Estilo: ${studyStyles[formData.studyStyle].name}*`;
+
+      setFormData({ 
+        ...formData, 
+        summary: mockSummary,
+        keyPoints: mockKeyPoints,
+        flashcards: mockFlashcards
+      });
+
       toast({
         title: 'Resumo gerado!',
-        description: 'O resumo foi criado com sucesso pela IA.'
+        description: `Criado com ${mockKeyPoints.length} pontos-chave e ${mockFlashcards.length} flashcards.`
       });
       setGenerating(false);
-    }, 2000);
+    }, 3000);
   };
 
   const handleSubmit = async (e) => {
