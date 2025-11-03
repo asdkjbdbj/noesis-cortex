@@ -132,11 +132,10 @@ const CreateSummaryPage = () => {
 
     setLoading(true);
     
-    // Mock save
     setTimeout(() => {
       toast({
         title: 'Resumo salvo!',
-        description: 'Seu resumo foi salvo com sucesso.'
+        description: `Salvo com ${formData.keyPoints.length} pontos-chave e ${formData.flashcards.length} flashcards.`
       });
       navigate('/summaries');
       setLoading(false);
@@ -151,43 +150,54 @@ const CreateSummaryPage = () => {
         {/* Header */}
         <div className="border-b border-white/10 bg-[#0a0a1a]/80 backdrop-blur-md sticky top-0 z-40">
           <div className="px-8 py-6">
-            <div className="flex items-center gap-4">
-              <Button
-                variant="ghost"
-                onClick={() => navigate('/summaries')}
-                className="text-gray-400 hover:text-white"
-              >
-                <ArrowLeft className="w-5 h-5" />
-              </Button>
-              <div>
-                <h1 className="text-3xl font-bold mb-2">Gerar Resumo Inteligente</h1>
-                <p className="text-gray-400">Crie resumos personalizados com IA</p>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <Button
+                  variant="ghost"
+                  onClick={() => navigate('/summaries')}
+                  className="text-gray-400 hover:text-white"
+                >
+                  <ArrowLeft className="w-5 h-5" />
+                </Button>
+                <div>
+                  <h1 className="text-3xl font-bold mb-2">Gerar Resumo Inteligente</h1>
+                  <p className="text-gray-400">Neura irá criar resumos personalizados com IA</p>
+                </div>
               </div>
+              <Button
+                onClick={handleSubmit}
+                disabled={loading || !formData.summary}
+                className="bg-gradient-to-r from-[#8b5cf6] to-[#06b6d4] hover:opacity-90"
+              >
+                <Save className="w-4 h-4 mr-2" />
+                {loading ? 'Salvando...' : 'Salvar Resumo'}
+              </Button>
             </div>
           </div>
         </div>
 
         <div className="p-8">
-          <div className="max-w-6xl mx-auto">
-            <form onSubmit={handleSubmit} className="space-y-8">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            {/* Sidebar */}
+            <div className="lg:col-span-1 space-y-6">
               {/* Basic Info */}
               <div className="rounded-2xl bg-[#1a1a2e] border border-white/10 p-6">
-                <h2 className="text-xl font-semibold mb-6">Informações Básicas</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <h2 className="text-lg font-semibold mb-4">Informações</h2>
+                <div className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="title">Título do Resumo</Label>
+                    <Label htmlFor="title" className="text-sm">Título</Label>
                     <Input
                       id="title"
                       value={formData.title}
                       onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                      className="bg-[#0a0a1a]/50 border-white/10 text-white"
+                      className="bg-[#0a0a1a]/50 border-white/10 text-white text-sm"
                       placeholder="Ex: Fotossíntese"
                       required
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="studyStyle">Estilo de Estudo</Label>
+                    <Label htmlFor="studyStyle" className="text-sm">Estilo de Estudo</Label>
                     <Select 
                       value={formData.studyStyle} 
                       onValueChange={(value) => setFormData({ ...formData, studyStyle: value })}
@@ -196,25 +206,79 @@ const CreateSummaryPage = () => {
                         <SelectValue placeholder="Selecione o estilo" />
                       </SelectTrigger>
                       <SelectContent className="bg-[#1a1a2e] border-white/10">
-                        <SelectItem value="visual">Visual</SelectItem>
-                        <SelectItem value="textual">Textual</SelectItem>
-                        <SelectItem value="analytical">Analítico</SelectItem>
-                        <SelectItem value="balanced">Balanceado</SelectItem>
+                        {Object.entries(studyStyles).map(([key, style]) => {
+                          const Icon = style.icon;
+                          return (
+                            <SelectItem key={key} value={key}>
+                              <div className="flex items-center gap-2">
+                                <Icon className="w-4 h-4" />
+                                <span>{style.name}</span>
+                              </div>
+                            </SelectItem>
+                          );
+                        })}
                       </SelectContent>
                     </Select>
+                    <p className="text-xs text-gray-400">
+                      {studyStyles[formData.studyStyle].description}
+                    </p>
+                  </div>
+
+                  <div className="space-y-3">
+                    <Label className="text-sm">Tamanho do Resumo ({formData.summaryLength}%)</Label>
+                    <Slider
+                      value={[formData.summaryLength]}
+                      onValueChange={(value) => setFormData({ ...formData, summaryLength: value[0] })}
+                      min={20}
+                      max={80}
+                      step={10}
+                      className="w-full"
+                    />
+                    <div className="flex justify-between text-xs text-gray-400">
+                      <span>Conciso</span>
+                      <span>Detalhado</span>
+                    </div>
                   </div>
                 </div>
               </div>
 
+              {/* Stats */}
+              {formData.summary && (
+                <div className="rounded-2xl bg-gradient-to-br from-[#1a1a2e] to-[#0a0a1a] border border-[#8b5cf6]/30 p-6">
+                  <h3 className="font-semibold mb-4 flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-[#8b5cf6]" />
+                    Conteúdo Gerado
+                  </h3>
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-gray-400">Pontos-chave</span>
+                      <span className="font-semibold">{formData.keyPoints.length}</span>
+                    </div>
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-gray-400">Flashcards</span>
+                      <span className="font-semibold">{formData.flashcards.length}</span>
+                    </div>
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-gray-400">Palavras</span>
+                      <span className="font-semibold">{formData.summary.split(' ').length}</span>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Main Content */}
+            <div className="lg:col-span-2 space-y-6">
               {/* Original Text */}
               <div className="rounded-2xl bg-[#1a1a2e] border border-white/10 p-6">
-                <div className="flex items-center justify-between mb-6">
+                <div className="flex items-center justify-between mb-4">
                   <h2 className="text-xl font-semibold">Texto Original</h2>
                   <Button
                     type="button"
                     onClick={handleGenerate}
                     disabled={generating || !formData.originalText.trim()}
                     className="bg-gradient-to-r from-[#8b5cf6] to-[#06b6d4] hover:opacity-90"
+                    size="sm"
                   >
                     <Wand2 className="w-4 h-4 mr-2" />
                     {generating ? 'Gerando...' : 'Gerar Resumo'}
@@ -226,49 +290,82 @@ const CreateSummaryPage = () => {
                   className="bg-[#0a0a1a]/50 border-white/10 text-white min-h-64"
                   placeholder="Cole aqui o texto que você deseja resumir...
 
-Pode ser uma aula, artigo, capítulo de livro ou qualquer conteúdo de estudo."
+Pode ser uma aula, artigo, capítulo de livro ou qualquer conteúdo de estudo. Quanto mais informação você fornecer, melhor será o resumo gerado pela IA."
                   required
                 />
+                {generating && (
+                  <div className="mt-4 flex items-center gap-2 text-sm text-[#8b5cf6]">
+                    <Sparkles className="w-4 h-4 animate-pulse" />
+                    <span>Neura está analisando seu texto e gerando o resumo...</span>
+                  </div>
+                )}
               </div>
 
               {/* Generated Summary */}
               {formData.summary && (
-                <div className="rounded-2xl bg-gradient-to-br from-[#1a1a2e] to-[#0a0a1a] border border-[#8b5cf6]/30 p-6">
-                  <div className="flex items-center gap-2 mb-6">
-                    <Sparkles className="w-5 h-5 text-[#8b5cf6]" />
-                    <h2 className="text-xl font-semibold">Resumo Gerado</h2>
+                <>
+                  <div className="rounded-2xl bg-gradient-to-br from-[#1a1a2e] to-[#0a0a1a] border border-[#8b5cf6]/30 p-6">
+                    <div className="flex items-center gap-2 mb-4">
+                      <Sparkles className="w-5 h-5 text-[#8b5cf6]" />
+                      <h2 className="text-xl font-semibold">Resumo Gerado</h2>
+                    </div>
+                    <Textarea
+                      value={formData.summary}
+                      onChange={(e) => setFormData({ ...formData, summary: e.target.value })}
+                      className="bg-[#0a0a1a]/50 border-white/10 text-white min-h-64"
+                    />
+                    <p className="text-xs text-gray-400 mt-4">
+                      Você pode editar o resumo gerado conforme necessário.
+                    </p>
                   </div>
-                  <Textarea
-                    value={formData.summary}
-                    onChange={(e) => setFormData({ ...formData, summary: e.target.value })}
-                    className="bg-[#0a0a1a]/50 border-white/10 text-white min-h-64"
-                  />
-                  <p className="text-xs text-gray-400 mt-4">
-                    Você pode editar o resumo gerado conforme necessário.
-                  </p>
-                </div>
-              )}
 
-              {/* Submit */}
-              <div className="flex justify-end gap-4">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => navigate('/summaries')}
-                  className="border-white/10 hover:bg-white/5"
-                >
-                  Cancelar
-                </Button>
-                <Button
-                  type="submit"
-                  disabled={loading || !formData.summary}
-                  className="bg-gradient-to-r from-[#8b5cf6] to-[#06b6d4] hover:opacity-90"
-                >
-                  <Save className="w-4 h-4 mr-2" />
-                  {loading ? 'Salvando...' : 'Salvar Resumo'}
-                </Button>
-              </div>
-            </form>
+                  {/* Key Points */}
+                  <div className="rounded-2xl bg-[#1a1a2e] border border-white/10 p-6">
+                    <h3 className="text-lg font-semibold mb-4">Pontos-Chave</h3>
+                    <div className="space-y-3">
+                      {formData.keyPoints.map((point, index) => (
+                        <div key={point.id} className="p-4 rounded-lg bg-[#0a0a1a]/50 border border-white/5">
+                          <div className="flex items-start gap-3">
+                            <div className="w-6 h-6 rounded-full bg-gradient-to-br from-[#8b5cf6] to-[#06b6d4] flex items-center justify-center flex-shrink-0 text-xs font-bold">
+                              {index + 1}
+                            </div>
+                            <div className="flex-1">
+                              <h4 className="font-semibold mb-1">{point.title}</h4>
+                              <p className="text-sm text-gray-400">{point.description}</p>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Flashcards Preview */}
+                  <div className="rounded-2xl bg-[#1a1a2e] border border-white/10 p-6">
+                    <div className="flex items-center justify-between mb-4">
+                      <h3 className="text-lg font-semibold">Flashcards Gerados</h3>
+                      <span className="text-sm text-gray-400">{formData.flashcards.length} cards</span>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {formData.flashcards.map((card, index) => (
+                        <div key={card.id} className="group">
+                          <div className="relative h-32 perspective-1000">
+                            <div className="absolute inset-0 rounded-lg bg-gradient-to-br from-[#8b5cf6]/20 to-[#06b6d4]/20 border border-white/10 p-4 flex items-center justify-center text-center transition-all hover:border-[#8b5cf6]/50">
+                              <div>
+                                <div className="text-xs text-gray-400 mb-2">Pergunta {index + 1}</div>
+                                <p className="text-sm font-medium">{card.front}</p>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    <p className="text-xs text-gray-400 mt-4">
+                      Os flashcards são gerados automaticamente para facilitar a memorização.
+                    </p>
+                  </div>
+                </>
+              )}
+            </div>
           </div>
         </div>
       </div>
